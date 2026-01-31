@@ -23,7 +23,9 @@ const InsightCard = ({ title, description, suggestions, severity }: InsightCardP
   const Icon = severity === 'low' ? Info : AlertTriangle;
 
   return (
-    <div className={`bg-white rounded-lg border border-gray-200 border-l-4 ${borderColors[severity]} p-6 shadow-sm`}>
+    <div
+      className={`bg-white rounded-lg border border-gray-200 border-l-4 ${borderColors[severity]} p-6 shadow-sm`}
+    >
       <div className="flex items-start gap-4">
         <div className={`mt-0.5 ${iconColors[severity]}`}>
           <Icon className="w-5 h-5" />
@@ -35,8 +37,11 @@ const InsightCard = ({ title, description, suggestions, severity }: InsightCardP
           <div className="bg-gray-50 rounded-md p-4">
             <h4 className="text-sm text-gray-700 mb-2">Suggested actions:</h4>
             <ul className="space-y-1.5">
-              {suggestions.map((suggestion, index) => (
-                <li key={index} className="text-sm text-gray-600 flex items-start">
+              {suggestions.map((suggestion) => (
+                <li
+                  key={suggestion}
+                  className="text-sm text-gray-600 flex items-start"
+                >
                   <span className="text-gray-400 mr-2">•</span>
                   <span>{suggestion}</span>
                 </li>

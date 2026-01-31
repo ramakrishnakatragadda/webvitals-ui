@@ -1,12 +1,31 @@
-import { ArrowLeft, RotateCw, TrendingUp } from 'lucide-react';
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import ScoreCircle  from '../components/ScoreCircle';
-import MetricCard  from '../components/MetricCard';
-import  InsightCard from '../components/InsightCard';
+import { ArrowLeft, RotateCw, TrendingUp, AlertCircle } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+import ScoreCircle from '../components/ScoreCircle';
+import MetricCard from '../components/MetricCard';
+import InsightCard from '../components/InsightCard';
 import axios from 'axios';
 import { useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+
+interface TimelineItem {
+  phase: string;
+  time: number;
+  color: string;
+}
+
+interface OpportunityItem {
+  title: string;
+  savings: string;
+  type: 'Critical' | 'High' | 'Medium' | 'Low';
+}
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -14,20 +33,39 @@ const Dashboard = () => {
   const data = state?.reportData;
   const [error, setError] = useState<string | null>(null);
 
+  const getOpportunityClassName = (type: string): string => {
+    switch (type) {
+      case 'Critical':
+        return 'bg-red-100 text-red-800';
+      case 'High':
+        return 'bg-orange-100 text-orange-800';
+      case 'Medium':
+        return 'bg-amber-100 text-amber-800';
+      default:
+        return 'bg-blue-100 text-blue-800';
+    }
+  };
+
   const handleRunAgain = () => {
     if (!data?.url) return;
 
     setError(null);
-    navigate("/analyzing", { state: { isLoading: true } });
+    navigate('/analyzing', { state: { isLoading: true } });
 
     const encodedUrl = encodeURIComponent(data.url);
-    axios.get(`/api/lighthouse/${encodedUrl}`)
-      .then(response => {
+    axios
+      .get(`/api/lighthouse/${encodedUrl}`)
+      .then((response) => {
         const reportId = response.data.reportId;
-        navigate(`/report/${reportId}`, { state: { reportData: response.data } });
+        navigate(`/report/${reportId}`, {
+          state: { reportData: response.data },
+        });
       })
-      .catch(error => {
-        const errorMsg = error.response?.data?.details || error.response?.data?.error || 'Failed to analyze the URL. Please try again later.';
+      .catch((error) => {
+        const errorMsg =
+          error.response?.data?.details ||
+          error.response?.data?.error ||
+          'Failed to analyze the URL. Please try again later.';
         setError(errorMsg);
         navigate('/dashboard', { state: { reportData: data } });
       });
@@ -42,7 +80,7 @@ const Dashboard = () => {
             <p className="text-sm text-red-800">{error}</p>
           </div>
         )}
-        {/* Back Button */}
+
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-8 transition-colors"
@@ -51,13 +89,14 @@ const Dashboard = () => {
           <span className="text-sm">Back to home</span>
         </Link>
 
-        {/* Header */}
         <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8 shadow-sm">
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-3xl mb-2">Performance Report</h1>
               <p className="text-gray-600">{data.url}</p>
-              <p className="text-sm text-gray-500 mt-1">Analyzed on {data.timestamp}</p>
+              <p className="text-sm text-gray-500 mt-1">
+                Analyzed on {data.timestamp}
+              </p>
             </div>
             <button
               onClick={handleRunAgain}
@@ -69,7 +108,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Score Section */}
         <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8 shadow-sm">
           <div className="flex flex-col items-center">
             <h2 className="text-xl mb-6">Performance Score</h2>
@@ -77,45 +115,55 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Metrics Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {data.metrics.map((metric) => (
+          {data.metrics.map((metric: any) => (
             <MetricCard key={metric.title} {...metric} />
           ))}
         </div>
 
-        {/* Insights Section */}
         <div className="mb-12">
           <h2 className="text-2xl mb-6">What is hurting performance</h2>
           {data.insights && data.insights.length > 0 ? (
             <div className="space-y-4">
-              {data.insights.map((insight, index) => (
-                <InsightCard key={index} {...insight} />
+              {data.insights.map((insight: any) => (
+                <InsightCard key={insight.id} {...insight} />
               ))}
             </div>
           ) : (
             <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm">
               <div className="text-center py-8">
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
-                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <svg
+                    className="w-8 h-8 text-green-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                 </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">Great Performance!</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  Great Performance!
+                </h3>
                 <p className="text-gray-600">
-                  No major performance issues detected. Your site is performing well across all metrics.
+                  No major performance issues detected. Your site is performing
+                  well across all metrics.
                 </p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Technical Breakdown */}
         <div className="mb-12">
           <h2 className="text-2xl mb-6">Load Timeline</h2>
           <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm mb-6">
             <div className="space-y-4">
-              {data.timeline.map((item) => (
+              {data.timeline.map((item: TimelineItem) => (
                 <div key={item.phase}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm">{item.phase}</span>
@@ -142,27 +190,28 @@ const Dashboard = () => {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-4 text-sm text-gray-600">Opportunity</th>
-                      <th className="text-left py-3 px-4 text-sm text-gray-600">Estimated Savings</th>
-                      <th className="text-left py-3 px-4 text-sm text-gray-600">Priority</th>
+                      <th className="text-left py-3 px-4 text-sm text-gray-600">
+                        Opportunity
+                      </th>
+                      <th className="text-left py-3 px-4 text-sm text-gray-600">
+                        Estimated Savings
+                      </th>
+                      <th className="text-left py-3 px-4 text-sm text-gray-600">
+                        Priority
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.opportunities.map((opp, index) => (
-                      <tr key={index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    {data.opportunities.map((opp: OpportunityItem) => (
+                      <tr
+                        key={opp.title}
+                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                      >
                         <td className="py-3 px-4 text-sm">{opp.title}</td>
                         <td className="py-3 px-4 text-sm">{opp.savings}</td>
                         <td className="py-3 px-4">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs ${
-                              opp.type === 'Critical'
-                                ? 'bg-red-100 text-red-800'
-                                : opp.type === 'High'
-                                ? 'bg-orange-100 text-orange-800'
-                                : opp.type === 'Medium'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-blue-100 text-blue-800'
-                            }`}
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs ${getOpportunityClassName(opp.type)}`}
                           >
                             {opp.type}
                           </span>
@@ -175,14 +224,14 @@ const Dashboard = () => {
             ) : (
               <div className="text-center py-8">
                 <p className="text-gray-600">
-                  No significant optimization opportunities found. Your site is well-optimized!
+                  No significant optimization opportunities found. Your site is
+                  well-optimized!
                 </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* History Section */}
         <div className="mb-12">
           <h2 className="text-2xl mb-6">Performance Over Time</h2>
           <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm">
@@ -192,8 +241,16 @@ const Dashboard = () => {
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={data.history}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis dataKey="date" stroke="#6b7280" style={{ fontSize: '12px' }} />
-                      <YAxis domain={[0, 100]} stroke="#6b7280" style={{ fontSize: '12px' }} />
+                      <XAxis
+                        dataKey="date"
+                        stroke="#6b7280"
+                        style={{ fontSize: '12px' }}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        stroke="#6b7280"
+                        style={{ fontSize: '12px' }}
+                      />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: '#ffffff',
@@ -217,16 +274,23 @@ const Dashboard = () => {
                 <div className="grid grid-cols-3 gap-4 mt-8 pt-8 border-t border-gray-200">
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-1">Best Score</p>
-                    <p className="text-2xl text-green-600">{data.bestScore || data.score}</p>
+                    <p className="text-2xl text-green-600">
+                      {data.bestScore || data.score}
+                    </p>
                   </div>
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-1">Worst Score</p>
-                    <p className="text-2xl text-red-600">{data.worstScore || data.score}</p>
+                    <p className="text-2xl text-red-600">
+                      {data.worstScore || data.score}
+                    </p>
                   </div>
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-1">Last Change</p>
-                    <p className={`text-2xl ${(data.lastChange || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {(data.lastChange || 0) >= 0 ? '+' : ''}{data.lastChange || 0}
+                    <p
+                      className={`text-2xl ${(data.lastChange || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}
+                    >
+                      {(data.lastChange || 0) >= 0 ? '+' : ''}
+                      {data.lastChange || 0}
                     </p>
                   </div>
                 </div>
@@ -236,9 +300,12 @@ const Dashboard = () => {
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
                   <TrendingUp className="w-8 h-8 text-gray-400" />
                 </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No History Yet</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  No History Yet
+                </h3>
                 <p className="text-gray-600 mb-4">
-                  This is the first performance analysis for this URL. Run more tests to track performance over time.
+                  This is the first performance analysis for this URL. Run more
+                  tests to track performance over time.
                 </p>
                 <button
                   onClick={handleRunAgain}
@@ -254,6 +321,6 @@ const Dashboard = () => {
       </div>
     </div>
   );
-}
+};
 
 export default Dashboard;

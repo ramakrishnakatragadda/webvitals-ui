@@ -11,13 +11,7 @@ const Navigation = () => {
           </Link>
           <div className="flex items-center gap-6">
             <a
-              href="/docs"
-              className="text-gray-600 hover:text-gray-900 text-sm transition-colors"
-            >
-              Docs
-            </a>
-            <a
-              href="/about"
+              href="https://linkedin.com/in/ramakrishnakatragadda/"
               className="text-gray-600 hover:text-gray-900 text-sm transition-colors"
             >
               About

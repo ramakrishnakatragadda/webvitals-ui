@@ -72,7 +72,6 @@ const Landing = () => {
           </form>
         </div>
 
-        {/* Feature Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
           <FeatureCard
             Icon={Gauge}
@@ -93,12 +92,12 @@ const Landing = () => {
 
         <footer className="text-center pt-12 border-t border-gray-200">
           <div className="flex justify-center gap-8 text-sm text-gray-500">
-            <a href="#" className="hover:text-gray-900 transition-colors">
+            <button className="hover:text-gray-900 transition-colors cursor-pointer bg-none border-none p-0">
               Privacy
-            </a>
-            <a href="#" className="hover:text-gray-900 transition-colors">
+            </button>
+            <button className="hover:text-gray-900 transition-colors cursor-pointer bg-none border-none p-0">
               Terms
-            </a>
+            </button>
             <a
               href="https://linkedin.com/in/ramakrishnakatragadda/"
               target="_blank"

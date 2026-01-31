@@ -16,7 +16,6 @@ const ScoreCircle = ({ score }: ScoreCircleProps) => {
   return (
     <div className="relative inline-flex items-center justify-center">
       <svg className="w-48 h-48 transform -rotate-90">
-        {/* Background circle */}
         <circle
           cx="96"
           cy="96"
@@ -25,7 +24,6 @@ const ScoreCircle = ({ score }: ScoreCircleProps) => {
           strokeWidth="12"
           fill="none"
         />
-        {/* Progress circle */}
         <circle
           cx="96"
           cy="96"
@@ -40,7 +38,9 @@ const ScoreCircle = ({ score }: ScoreCircleProps) => {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center flex-col">
-        <span className="text-5xl" style={{ color }}>{score}</span>
+        <span className="text-5xl" style={{ color }}>
+          {score}
+        </span>
         <span className="text-sm text-gray-500 mt-1">out of 100</span>
       </div>
     </div>

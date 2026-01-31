@@ -9,7 +9,7 @@ const Navigation = () => {
           <Link to="/" className="text-xl">
             WebVitals Doctor
           </Link>
-          {/* <div className="flex items-center gap-6">
+          <div className="flex items-center gap-6">
             <a
               href="/docs"
               className="text-gray-600 hover:text-gray-900 text-sm transition-colors"
@@ -23,13 +23,13 @@ const Navigation = () => {
               About
             </a>
             <a
-              href="https://github.com/ramakrishnakatragadda/web-performance-analyzer"
+              href="https://github.com/ramakrishnakatragadda/webvitals-ui"
               className="text-gray-600 hover:text-gray-900 transition-colors"
               aria-label="GitHub"
             >
               <Github className="w-5 h-5" />
             </a>
-          </div> */}
+          </div>
         </div>
       </div>
     </nav>

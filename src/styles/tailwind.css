@@ -1,0 +1,28 @@
+@import 'tailwindcss' source(none);
+@source '../**/*.{js,ts,jsx,tsx}';
+
+@import 'tw-animate-css';
+
+@layer utilities {
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes checkIn {
+    from {
+      border-color: #d1d5db;
+      background-color: transparent;
+    }
+    to {
+       border-color: #22c55e;
+      background-color: #22c55e;
+    }
+  }
+}

@@ -13,13 +13,13 @@ export default defineConfig({
   resolve: {
     alias: {
       // Alias @ to the src directory
-      "@": path.resolve(__dirname, "./src"),
+      '@': path.resolve(__dirname, './src'),
     },
   },
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'https://webvitals-doctor.onrender.com',
         changeOrigin: true,
       },
     },

@@ -1,73 +1,60 @@
-# React + TypeScript + Vite
+# WebVitals UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern web performance analyzer that helps you understand your website's performance in plain English. Built with React, TypeScript, and powered by Lighthouse, this tool provides actionable insights into Core Web Vitals and other performance metrics.
 
-Currently, two official plugins are available:
+## ✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Performance Analysis**: Analyze any website using Google Lighthouse
+- **Core Web Vitals**: Measure critical metrics like LCP (Largest Contentful Paint), CLS (Cumulative Layout Shift), and responsiveness
+- **Smart Insights**: Get clear explanations of performance issues in plain English
+- **Performance Score**: Visual representation of overall performance score
+- **Optimization Opportunities**: Identify specific areas for improvement with estimated savings
+- **Load Timeline**: Visualize how your page loads over time
+- **Performance History**: Track performance changes across multiple runs
+- **Responsive Dashboard**: Clean, intuitive interface built with Tailwind CSS
 
-## React Compiler
+## 🛠️ Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 18** - UI library
+- **TypeScript** - Type safety
+- **Vite** - Build tool and dev server
+- **React Router** - Client-side routing
+- **Tailwind CSS** - Styling
+- **Recharts** - Performance charts
+- **Axios** - API requests
+- **Lucide React** - Icons
 
-## Expanding the ESLint configuration
+## Usage
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Enter a website URL (e.g., `https://example.com`) on the landing page
+2. Click "Analyze Performance" to run the analysis
+3. Wait for the Lighthouse analysis to complete
+4. View the comprehensive performance report including:
+   - Overall performance score
+   - Core Web Vitals metrics
+   - Performance insights and issues
+   - Load timeline visualization
+   - Optimization opportunities
+   - Performance history over time
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Project Structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+├── components/       # Reusable UI components
+│   ├── FeatureCard.tsx
+│   ├── InsightCard.tsx
+│   ├── MetricCard.tsx
+│   ├── Navigation.tsx
+│   ├── ScoreCircle.tsx
+│   └── StatusBadge.tsx
+├── pages/           # Page components
+│   ├── Dashboard.tsx
+│   ├── Landing.tsx
+│   └── Loading.tsx
+├── styles/          # Global styles
+│   └── tailwind.css
+├── App.tsx          # Main app component
+└── main.tsx         # Entry point
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```

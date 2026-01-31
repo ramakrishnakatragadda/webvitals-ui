@@ -14,6 +14,7 @@ import MetricCard from '../components/MetricCard';
 import InsightCard from '../components/InsightCard';
 import axios from 'axios';
 import { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 interface TimelineItem {
   phase: string;
@@ -54,7 +55,7 @@ const Dashboard = () => {
 
     const encodedUrl = encodeURIComponent(data.url);
     axios
-      .get(`/api/lighthouse/${encodedUrl}`)
+      .get(`${API_BASE_URL}/api/lighthouse/${encodedUrl}`)
       .then((response) => {
         const reportId = response.data.reportId;
         navigate(`/report/${reportId}`, {

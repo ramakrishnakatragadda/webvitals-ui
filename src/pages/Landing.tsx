@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Gauge, Lightbulb, TrendingUp, AlertCircle } from 'lucide-react';
 import FeatureCard from '../components/FeatureCard';
 import axios from 'axios';
+import { API_BASE_URL } from '../config/api';
 
 const Landing = () => {
   const [url, setUrl] = useState('');
@@ -19,13 +20,19 @@ const Landing = () => {
       navigate("/analyzing", {state: { isLoading: true }});
 
       const encodedUrl = encodeURIComponent(url);
-      axios.get(`/api/lighthouse/${encodedUrl}`)
-        .then(response => {
+      axios
+        .get(`${API_BASE_URL}/api/lighthouse/${encodedUrl}`)
+        .then((response) => {
           const reportId = response.data.reportId;
-          navigate(`/report/${reportId}`, { state: { reportData: response.data } });
+          navigate(`/report/${reportId}`, {
+            state: { reportData: response.data },
+          });
         })
-        .catch(error => {
-          const errorMsg = error.response?.data?.details || error.response?.data?.error || 'Failed to analyze the URL. Please try again later.';
+        .catch((error) => {
+          const errorMsg =
+            error.response?.data?.details ||
+            error.response?.data?.error ||
+            'Failed to analyze the URL. Please try again later.';
           setError(errorMsg);
           navigate('/');
         });

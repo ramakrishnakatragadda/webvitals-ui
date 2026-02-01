@@ -1,4 +1,4 @@
-import { ArrowLeft, RotateCw, TrendingUp, AlertCircle } from 'lucide-react';
+import { ArrowLeft, RotateCw, TrendingUp } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LineChart,
@@ -12,8 +12,9 @@ import {
 import ScoreCircle from '../components/ScoreCircle';
 import MetricCard from '../components/MetricCard';
 import InsightCard from '../components/InsightCard';
+import Alert from '../components/Alert';
 import axios from 'axios';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../config/api';
 
 interface TimelineItem {
@@ -30,9 +31,17 @@ interface OpportunityItem {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const location = useLocation();
+  const { state } = location;
   const data = state?.reportData;
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (state?.error) {
+      setError(state.error);
+      globalThis.history.replaceState({ reportData: data }, document.title);
+    }
+  }, [state?.error, data]);
 
   const getOpportunityClassName = (type: string): string => {
     switch (type) {
@@ -67,8 +76,10 @@ const Dashboard = () => {
           error.response?.data?.details ||
           error.response?.data?.error ||
           'Failed to analyze the URL. Please try again later.';
-        setError(errorMsg);
-        navigate('/dashboard', { state: { reportData: data } });
+        navigate('/report/' + (state?.reportData?.reportId || 'current'), {
+          state: { reportData: data, error: errorMsg },
+          replace: true,
+        });
       });
   };
 
@@ -76,10 +87,12 @@ const Dashboard = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-6 py-8">
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-red-800">{error}</p>
-          </div>
+          <Alert
+            type="error"
+            message={error}
+            className="mb-6"
+            onClose={() => setError(null)}
+          />
         )}
 
         <Link

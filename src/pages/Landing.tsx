@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Gauge, Lightbulb, TrendingUp, AlertCircle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Gauge, Lightbulb, TrendingUp } from 'lucide-react';
 import FeatureCard from '../components/FeatureCard';
+import Alert from '../components/Alert';
 import axios from 'axios';
 import { API_BASE_URL } from '../config/api';
 
@@ -10,6 +11,15 @@ const Landing = () => {
   const [error, setError] = useState<string | null>(null);
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const state = location.state as { error?: string } | null;
+    if (state?.error) {
+      setError(state.error);
+      globalThis.history.replaceState({}, document.title);
+    }
+  }, [location]);
 
   const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
@@ -17,7 +27,7 @@ const Landing = () => {
 
     if (urlPattern.test(url)) {
       setError(null);
-      navigate("/analyzing", {state: { isLoading: true }});
+      navigate('/analyzing', { state: { isLoading: true } });
 
       const encodedUrl = encodeURIComponent(url);
       axios
@@ -33,8 +43,7 @@ const Landing = () => {
             error.response?.data?.details ||
             error.response?.data?.error ||
             'Failed to analyze the URL. Please try again later.';
-          setError(errorMsg);
-          navigate('/');
+          navigate('/', { state: { error: errorMsg }, replace: true });
         });
     }
   };
@@ -43,35 +52,38 @@ const Landing = () => {
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       <div className="max-w-5xl mx-auto px-6 py-20">
         <div className="text-center mb-16">
-          <h1 className="text-5xl mb-4">
-            Understand your web performance <br />
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl mb-4">
+            Understand your web performance <br className="hidden sm:block" />
             in plain English
           </h1>
-          <p className="text-xl text-gray-600">
+          <p className="text-lg sm:text-xl text-gray-600">
             Analyze Core Web Vitals and get actionable insights, not just
             scores.
           </p>
 
           {error && (
-            <div className="mt-8 max-w-2xl mx-auto bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-red-800">{error}</p>
-            </div>
+            <Alert
+              type="error"
+              message={error}
+              className="mt-8 max-w-2xl mx-auto"
+              onClose={() => setError(null)}
+            />
           )}
 
           <form onSubmit={handleSubmit} className="mt-12 max-w-2xl mx-auto">
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <input
                 type="url"
                 value={url}
-                onChange={(e) => setUrl(e.target.value.trim())}
+                onChange={(event) => setUrl(event.target.value.trim())}
                 placeholder="https://example.com"
                 className="flex-1 px-6 py-4 rounded-lg border border-gray-300 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 required
+                autoFocus
               />
               <button
                 type="submit"
-                className="px-8 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-lg shadow-sm"
+                className="px-8 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-lg shadow-sm whitespace-nowrap"
               >
                 Analyze Performance
               </button>
@@ -118,6 +130,6 @@ const Landing = () => {
       </div>
     </div>
   );
-}
+};
 
 export default Landing;

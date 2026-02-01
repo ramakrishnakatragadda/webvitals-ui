@@ -1,4 +1,5 @@
-import {  useLocation } from "react-router-dom";
+import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, Loader2 } from 'lucide-react';
 
 const steps = [
@@ -9,7 +10,6 @@ const steps = [
 ];
 
 const StepItem = ({ step, index }: { step: string; index: number }) => {
-
   const delay = index * 1000;
 
   return (
@@ -39,34 +39,43 @@ const StepItem = ({ step, index }: { step: string; index: number }) => {
 
 const Loading = () => {
   const location = useLocation();
-  const { isLoading } = location.state as { isLoading: boolean };
+  const navigate = useNavigate();
+  const { isLoading } = (location.state as { isLoading?: boolean }) || {};
+
+  useEffect(() => {
+    if (!isLoading) {
+      navigate('/', { replace: true });
+    }
+  }, [isLoading, navigate]);
+
+  if (!isLoading) {
+    return null;
+  }
 
   return (
-    isLoading && (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="max-w-lg w-full mx-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-8 shadow-lg">
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-              </div>
-              <h2 className="text-2xl mb-2">Running performance audit…</h2>
-              <p className="text-gray-600 text-sm">
-                Launching headless browser, collecting metrics, analyzing
-                bottlenecks.
-              </p>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="max-w-lg w-full mx-6">
+        <div className="bg-white rounded-xl border border-gray-200 p-8 shadow-lg">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+              <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
             </div>
+            <h2 className="text-2xl mb-2">Running performance audit…</h2>
+            <p className="text-gray-600 text-sm">
+              Launching headless browser, collecting metrics, analyzing
+              bottlenecks.
+            </p>
+          </div>
 
-            <div className="space-y-4">
-              {steps.map((step, index) => (
-                <StepItem key={step} step={step} index={index} />
-              ))}
-            </div>
+          <div className="space-y-4">
+            {steps.map((step, index) => (
+              <StepItem key={step} step={step} index={index} />
+            ))}
           </div>
         </div>
       </div>
-    )
+    </div>
   );
-}
+};
 
 export default Loading;

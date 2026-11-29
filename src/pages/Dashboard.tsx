@@ -46,8 +46,8 @@ const Dashboard = () => {
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
-        <div className="max-w-md w-full bg-white rounded-lg border border-gray-200 p-8 shadow-sm text-center">
+      <div className="flex-1 bg-gray-50 flex items-center justify-center px-4 sm:px-6 py-12">
+        <div className="max-w-md w-full bg-white rounded-lg border border-gray-200 p-5 sm:p-8 shadow-sm text-center">
           <h1 className="text-2xl mb-2">Report not available</h1>
           <p className="text-gray-600 mb-6">
             This report is no longer in this browser session. Run a new analysis to see fresh results.
@@ -115,8 +115,8 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-6 py-8">
+    <div className="flex-1 bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {error && (
           <Alert
             type="error"
@@ -128,17 +128,24 @@ const Dashboard = () => {
 
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-8 transition-colors"
+          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 sm:mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span className="text-sm">Back to home</span>
         </Link>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8 shadow-sm">
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-3xl mb-2">Performance Report</h1>
-              <p className="text-gray-600">{data.url}</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-5 sm:p-8 mb-6 sm:mb-8 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl mb-2">Performance Report</h1>
+              <a
+                href={data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline break-all"
+              >
+                {data.url}
+              </a>
               <p className="text-sm text-gray-500 mt-1">
                 Analyzed on{' '}
                 {data.analyzedAt ? new Date(data.analyzedAt).toLocaleString() : data.timestamp}
@@ -147,7 +154,7 @@ const Dashboard = () => {
             </div>
             <button
               onClick={handleRunAgain}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="self-start shrink-0 flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
             >
               <RotateCw className="w-4 h-4" />
               <span className="text-sm">Run Again</span>
@@ -155,21 +162,21 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-8 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-5 sm:p-8 mb-6 sm:mb-8 shadow-sm">
           <div className="flex flex-col items-center">
             <h2 className="text-xl mb-6">Performance Score</h2>
             <ScoreCircle score={data.score} />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10 sm:mb-12">
           {data.metrics.map((metric: any) => (
             <MetricCard key={metric.title} {...metric} />
           ))}
         </div>
 
-        <div className="mb-12">
-          <h2 className="text-2xl mb-6">What is hurting performance</h2>
+        <div className="mb-10 sm:mb-12">
+          <h2 className="text-xl sm:text-2xl mb-4 sm:mb-6">What is hurting performance</h2>
           {data.insights && data.insights.length > 0 ? (
             <div className="space-y-4">
               {data.insights.map((insight: any) => (
@@ -177,7 +184,7 @@ const Dashboard = () => {
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm">
+            <div className="bg-white rounded-lg border border-gray-200 p-5 sm:p-8 shadow-sm">
               <div className="text-center py-8">
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
                   <svg
@@ -206,9 +213,9 @@ const Dashboard = () => {
           )}
         </div>
 
-        <div className="mb-12">
-          <h2 className="text-2xl mb-6">Load Timeline</h2>
-          <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm mb-6">
+        <div className="mb-10 sm:mb-12">
+          <h2 className="text-xl sm:text-2xl mb-4 sm:mb-6">Load Timeline</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-5 sm:p-8 shadow-sm mb-6">
             <div className="space-y-4">
               {data.timeline.map((item: TimelineItem) => (
                 <div key={item.phase}>
@@ -230,7 +237,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm">
+          <div className="bg-white rounded-lg border border-gray-200 p-5 sm:p-8 shadow-sm">
             <h3 className="text-lg mb-4">Top Performance Opportunities</h3>
             {data.opportunities && data.opportunities.length > 0 ? (
               <div className="overflow-x-auto">
@@ -279,10 +286,10 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="mb-12">
-          <h2 className="text-2xl mb-6">Performance Over Time</h2>
-          <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm">
-            {history.length > 0 ? (
+        <div className="mb-10 sm:mb-12">
+          <h2 className="text-xl sm:text-2xl mb-4 sm:mb-6">Performance Over Time</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-5 sm:p-8 shadow-sm">
+            {history.length > 1 ? (
               <>
                 <div className="h-80">
                   <ResponsiveContainer width="100%" height="100%">
@@ -351,12 +358,12 @@ const Dashboard = () => {
                   No History Yet
                 </h3>
                 <p className="text-gray-600 mb-4">
-                  This is the first performance analysis for this URL. Run more
-                  tests to track performance over time.
+                  This is the first saved analysis for this URL. Run it again later
+                  to start tracking performance over time.
                 </p>
                 <button
                   onClick={handleRunAgain}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
                 >
                   <RotateCw className="w-4 h-4" />
                   <span>Run Another Test</span>

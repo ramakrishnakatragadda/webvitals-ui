@@ -22,7 +22,11 @@ const MetricCard = ({ title, subtitle, value, status, description }: MetricCardP
           <Tooltip.Provider>
             <Tooltip.Root>
               <Tooltip.Trigger asChild>
-                <button className="text-gray-400 hover:text-gray-600 transition-colors">
+                <button
+                  type="button"
+                  aria-label={`About ${title}`}
+                  className="text-gray-400 hover:text-gray-600 transition-colors cursor-help"
+                >
                   <Info className="w-4 h-4" />
                 </button>
               </Tooltip.Trigger>

@@ -10,7 +10,8 @@ const steps = [
 ];
 
 const StepItem = ({ step, index }: { step: string; index: number }) => {
-  const delay = index * 1000;
+  // Lighthouse runs take ~15-30s, so pace the steps to roughly match.
+  const delay = index * 6000;
 
   return (
     <div
@@ -22,13 +23,13 @@ const StepItem = ({ step, index }: { step: string; index: number }) => {
       <div
         className="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
         style={{
-          animation: `checkIn 0.5s ease-out ${delay + 800}ms both`,
+          animation: `checkIn 0.5s ease-out ${delay + 5000}ms both`,
         }}
       >
         <Check
           className="w-3 h-3 text-white opacity-0"
           style={{
-            animation: `fadeIn 0.3s ease-out ${delay + 1000}ms both`,
+            animation: `fadeIn 0.3s ease-out ${delay + 5200}ms both`,
           }}
         />
       </div>
@@ -53,9 +54,9 @@ const Loading = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="max-w-lg w-full mx-6">
-        <div className="bg-white rounded-xl border border-gray-200 p-8 shadow-lg">
+    <div className="flex-1 bg-gray-50 flex items-center justify-center py-12">
+      <div className="max-w-lg w-full mx-4 sm:mx-6">
+        <div className="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 shadow-lg">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
               <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />

@@ -62,8 +62,8 @@ const Loading = () => {
             </div>
             <h2 className="text-2xl mb-2">Running performance audit…</h2>
             <p className="text-gray-600 text-sm">
-              Launching headless browser, collecting metrics, analyzing
-              bottlenecks.
+              Running a Google Lighthouse audit, collecting metrics and
+              analyzing bottlenecks. This usually takes 15–30 seconds.
             </p>
           </div>
 

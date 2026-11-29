@@ -28,7 +28,7 @@ A modern web performance analyzer that helps you understand your website's perfo
 
 1. Enter a website URL (e.g., `https://example.com`) on the landing page
 2. Click "Analyze Performance" to run the analysis
-3. Wait for the Lighthouse analysis to complete
+3. Wait for the analysis to complete (runs Google Lighthouse via the PageSpeed Insights API, usually 15-30s)
 4. View the comprehensive performance report including:
    - Overall performance score
    - Core Web Vitals metrics

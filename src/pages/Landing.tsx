@@ -3,8 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Gauge, Lightbulb, TrendingUp } from 'lucide-react';
 import FeatureCard from '../components/FeatureCard';
 import Alert from '../components/Alert';
-import axios from 'axios';
-import { API_BASE_URL } from '../config/api';
+import { runAnalysis } from '../api/analyze';
 
 const Landing = () => {
   const [url, setUrl] = useState('');
@@ -29,22 +28,15 @@ const Landing = () => {
       setError(null);
       navigate('/analyzing', { state: { isLoading: true } });
 
-      const encodedUrl = encodeURIComponent(url);
-      axios
-        .get(`${API_BASE_URL}/api/lighthouse/${encodedUrl}`)
-        .then((response) => {
-          const reportId = response.data.reportId;
-          navigate(`/report/${reportId}`, {
-            state: { reportData: response.data },
-          });
+      runAnalysis(url)
+        .then((report) => {
+          navigate(`/report/${report.reportId}`, { state: { reportData: report } });
         })
-        .catch((error) => {
-          const errorMsg =
-            error.response?.data?.details ||
-            error.response?.data?.error ||
-            'Failed to analyze the URL. Please try again later.';
-          navigate('/', { state: { error: errorMsg }, replace: true });
+        .catch((err: Error) => {
+          navigate('/', { state: { error: err.message }, replace: true });
         });
+    } else {
+      setError('Please enter a full URL starting with http:// or https://');
     }
   };
 

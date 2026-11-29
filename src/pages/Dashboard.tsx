@@ -1,5 +1,5 @@
 import { ArrowLeft, RotateCw, TrendingUp } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   LineChart,
   Line,
@@ -13,9 +13,8 @@ import ScoreCircle from '../components/ScoreCircle';
 import MetricCard from '../components/MetricCard';
 import InsightCard from '../components/InsightCard';
 import Alert from '../components/Alert';
-import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { API_BASE_URL } from '../config/api';
+import { getStoredReport, runAnalysis } from '../api/analyze';
 
 interface TimelineItem {
   phase: string;
@@ -32,8 +31,10 @@ interface OpportunityItem {
 const Dashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { id } = useParams();
   const { state } = location;
-  const data = state?.reportData;
+  // Navigation state is lost on refresh / shared links, so fall back to the session copy.
+  const data = state?.reportData ?? getStoredReport(id);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,6 +43,45 @@ const Dashboard = () => {
       globalThis.history.replaceState({ reportData: data }, document.title);
     }
   }, [state?.error, data]);
+
+  if (!data) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
+        <div className="max-w-md w-full bg-white rounded-lg border border-gray-200 p-8 shadow-sm text-center">
+          <h1 className="text-2xl mb-2">Report not available</h1>
+          <p className="text-gray-600 mb-6">
+            This report is no longer in this browser session. Run a new analysis to see fresh results.
+          </p>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Analyze a site
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const maxTimelineSeconds = Math.max(
+    1,
+    ...((data.timeline as TimelineItem[]) || []).map((item) => item.time),
+  );
+
+  const formatHistoryLabel = (iso?: string, fallback?: string) =>
+    iso
+      ? new Date(iso).toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        })
+      : fallback;
+
+  const history = ((data.history as { date: string; analyzedAt?: string; score: number }[]) || []).map(
+    (entry) => ({ ...entry, date: formatHistoryLabel(entry.analyzedAt, entry.date) }),
+  );
 
   const getOpportunityClassName = (type: string): string => {
     switch (type) {
@@ -62,22 +102,13 @@ const Dashboard = () => {
     setError(null);
     navigate('/analyzing', { state: { isLoading: true } });
 
-    const encodedUrl = encodeURIComponent(data.url);
-    axios
-      .get(`${API_BASE_URL}/api/lighthouse/${encodedUrl}`)
-      .then((response) => {
-        const reportId = response.data.reportId;
-        navigate(`/report/${reportId}`, {
-          state: { reportData: response.data },
-        });
+    runAnalysis(data.url, true)
+      .then((report) => {
+        navigate(`/report/${report.reportId}`, { state: { reportData: report } });
       })
-      .catch((error) => {
-        const errorMsg =
-          error.response?.data?.details ||
-          error.response?.data?.error ||
-          'Failed to analyze the URL. Please try again later.';
-        navigate('/report/' + (state?.reportData?.reportId || 'current'), {
-          state: { reportData: data, error: errorMsg },
+      .catch((err: Error) => {
+        navigate(`/report/${data.reportId}`, {
+          state: { reportData: data, error: err.message },
           replace: true,
         });
       });
@@ -109,7 +140,9 @@ const Dashboard = () => {
               <h1 className="text-3xl mb-2">Performance Report</h1>
               <p className="text-gray-600">{data.url}</p>
               <p className="text-sm text-gray-500 mt-1">
-                Analyzed on {data.timestamp}
+                Analyzed on{' '}
+                {data.analyzedAt ? new Date(data.analyzedAt).toLocaleString() : data.timestamp}
+                {data.cached && ' (recent cached result)'}
               </p>
             </div>
             <button
@@ -140,7 +173,7 @@ const Dashboard = () => {
           {data.insights && data.insights.length > 0 ? (
             <div className="space-y-4">
               {data.insights.map((insight: any) => (
-                <InsightCard key={insight.id} {...insight} />
+                <InsightCard key={insight.title} {...insight} />
               ))}
             </div>
           ) : (
@@ -187,7 +220,7 @@ const Dashboard = () => {
                     <div
                       className="h-full rounded-full transition-all duration-1000 ease-out"
                       style={{
-                        width: `${(item.time / 6) * 100}%`,
+                        width: `${Math.min(100, (item.time / maxTimelineSeconds) * 100)}%`,
                         backgroundColor: item.color,
                       }}
                     />
@@ -249,11 +282,11 @@ const Dashboard = () => {
         <div className="mb-12">
           <h2 className="text-2xl mb-6">Performance Over Time</h2>
           <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm">
-            {data.history && data.history.length > 0 ? (
+            {history.length > 0 ? (
               <>
                 <div className="h-80">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={data.history}>
+                    <LineChart data={history}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                       <XAxis
                         dataKey="date"

@@ -15,7 +15,7 @@ A modern web performance analyzer that helps you understand your website's perfo
 
 ## 🛠️ Tech Stack
 
-- **React 18** - UI library
+- **React 19** - UI library
 - **TypeScript** - Type safety
 - **Vite** - Build tool and dev server
 - **React Router** - Client-side routing
@@ -58,3 +58,14 @@ src/
 └── main.tsx         # Entry point
 ```
 
+
+## Local development
+
+Requires Node 20.19+ (see `.nvmrc`).
+
+```bash
+npm install
+npm run dev   # http://localhost:5173, proxies /api to the backend on localhost:5000
+```
+
+For production builds, set `VITE_API_BASE_URL` to the backend URL (e.g. in Netlify's environment variables).

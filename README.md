@@ -1,16 +1,26 @@
 # WebVitals UI
 
-A modern web performance analyzer that helps you understand your website's performance in plain English. Built with React, TypeScript, and powered by Lighthouse, this tool provides actionable insights into Core Web Vitals and other performance metrics.
+A web performance analyzer that explains your website's performance in plain English. Built with React and TypeScript, it gives actionable insights into Core Web Vitals and other performance metrics.
+
+**Live:** https://webvitals-doctor.netlify.app
+
+## How it works
+
+The UI sends the URL to the [webvitals-be](https://github.com/ramakrishnakatragadda/webvitals-be) API. The API runs Google Lighthouse through the **PageSpeed Insights API**, so Google's servers do the audit; no browser runs on our side. The API then turns the result into the summary shown here.
+
+```
+this UI (Netlify) ──► webvitals-be API (Render) ──► PageSpeed Insights API (Google)
+```
 
 ## ✨ Features
 
-- **Performance Analysis**: Analyze any website using Google Lighthouse
-- **Core Web Vitals**: Measure critical metrics like LCP (Largest Contentful Paint), CLS (Cumulative Layout Shift), and responsiveness
+- **Performance Analysis**: Analyze any public website with Google Lighthouse (via the PageSpeed Insights API)
+- **Core Web Vitals**: LCP (Largest Contentful Paint), CLS (Cumulative Layout Shift), TBT (Total Blocking Time) and FCP (First Contentful Paint)
 - **Smart Insights**: Get clear explanations of performance issues in plain English
 - **Performance Score**: Visual representation of overall performance score
 - **Optimization Opportunities**: Identify specific areas for improvement with estimated savings
 - **Load Timeline**: Visualize how your page loads over time
-- **Performance History**: Track performance changes across multiple runs
+- **Performance History**: Track score changes across runs (stored in Supabase by the API)
 - **Responsive Dashboard**: Clean, intuitive interface built with Tailwind CSS
 
 ## 🛠️ Tech Stack
@@ -41,7 +51,10 @@ A modern web performance analyzer that helps you understand your website's perfo
 
 ```
 src/
+├── api/             # Calls the backend API, keeps reports for refresh
+│   └── analyze.ts
 ├── components/       # Reusable UI components
+│   ├── Alert.tsx
 │   ├── FeatureCard.tsx
 │   ├── InsightCard.tsx
 │   ├── MetricCard.tsx
@@ -52,6 +65,8 @@ src/
 │   ├── Dashboard.tsx
 │   ├── Landing.tsx
 │   └── Loading.tsx
+├── config/          # API base URL
+│   └── api.ts
 ├── styles/          # Global styles
 │   └── tailwind.css
 ├── App.tsx          # Main app component
@@ -68,4 +83,8 @@ npm install
 npm run dev   # http://localhost:5173, proxies /api to the backend on localhost:5000
 ```
 
-For production builds, set `VITE_API_BASE_URL` to the backend URL (e.g. in Netlify's environment variables).
+Run the backend locally too (see the webvitals-be README); it needs a PageSpeed Insights API key.
+
+## Deployment (Netlify)
+
+Netlify builds from `main` using `netlify.toml` (Node 22, `npm run build`, publishes `dist`). Set `VITE_API_BASE_URL` to the backend URL in Netlify's environment variables (currently `https://webvitals-doctor.onrender.com`).
